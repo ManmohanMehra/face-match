@@ -23,7 +23,7 @@ class Settings(BaseSettings):
     # Cosine similarity threshold for ArcFace w600k_r50 (typical range: 0.35 - 0.50)
     default_threshold: float = 0.40
 
-    # KYC face quality gate thresholds
+    # Face quality gate thresholds
     min_face_px: float = 40.0
     min_blur_score: float = 35.0
     min_brightness: float = 35.0

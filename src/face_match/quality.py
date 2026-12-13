@@ -1,4 +1,4 @@
-"""KYC face quality gate: sharpness, exposure, and resolution checks."""
+"""Face quality gate: sharpness, exposure, and resolution checks."""
 
 import cv2
 import numpy as np

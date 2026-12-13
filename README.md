@@ -3,10 +3,10 @@
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-blue)](https://www.python.org/)
 [![ONNX Runtime](https://img.shields.io/badge/Runtime-ONNX%20Runtime-005CED)](https://onnxruntime.ai/)
 [![Vector DB: Qdrant](https://img.shields.io/badge/Vector%20DB-Qdrant-DC244C)](https://qdrant.tech/)
-[![Companion MRZ](https://img.shields.io/badge/KYC%20Companion-small--mrz-orange)](https://github.com/ManmohanMehra/small-mrz)
+[![Companion MRZ](https://img.shields.io/badge/Companion-small--mrz-orange)](https://github.com/ManmohanMehra/small-mrz)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-**CPU-first 1:1 Face Verification and 1:N Vector Identification using SCRFD-10G + ArcFace (`w600k_r50`) on ONNX Runtime, Qdrant HNSW vector search, and a KYC face quality gate — in ~64 ms on CPU with zero PyTorch runtime dependency.**
+**CPU-first 1:1 Face Verification and 1:N Vector Identification using SCRFD-10G + ArcFace (`w600k_r50`) on ONNX Runtime, Qdrant HNSW vector search, and a face quality gate — in ~64 ms on CPU with zero PyTorch runtime dependency.**
 
 Built as the biometric companion to [**small-mrz**](https://github.com/ManmohanMehra/small-mrz) (ICAO 9303 passport/ID MRZ extraction), pairing document parsing with production-style face verification.
 
@@ -20,13 +20,13 @@ Modern biometric face matching solves two related problems:
 
 | Mode | Question Answered | Typical Use Case |
 | --- | --- | --- |
-| **1:1 Verification** | *"Are these two photos the same person?"* | KYC selfie vs. passport/ID photo check |
+| **1:1 Verification** | *"Are these two photos the same person?"* | Selfie vs. reference photo check |
 | **1:N Identification** | *"Who in my gallery matches this photo?"* | Watchlist lookup, attendance, deduplication |
 
 Rather than comparing raw pixels (which break under pose, lighting, or expression changes), `face-match` runs a **4-stage biometric pipeline**:
 
 1. **Detection & 5-Point Landmark Alignment (`SCRFD-10G`)**: Locates every face and predicts 5 facial landmarks (left eye, right eye, nose tip, left/right mouth corners). A similarity transform (`cv2.estimateAffinePartial2D`) warps each face to the canonical `112×112` ArcFace template so eyes and mouth sit at fixed coordinates regardless of head tilt.
-2. **KYC Face Quality Gate**: Before matching, computes **Laplacian sharpness** (blur detection), **grayscale luminance** (under/overexposure), and **bounding-box resolution** (`min(width, height)`). Optionally rejects low-quality captures (`enforce_quality=true`).
+2. **Face Quality Gate**: Before matching, computes **Laplacian sharpness** (blur detection), **grayscale luminance** (under/overexposure), and **bounding-box resolution** (`min(width, height)`). Optionally rejects low-quality captures (`enforce_quality=true`).
 3. **Angular-Margin Face Embedding (`ArcFace w600k_r50`)**: Maps the aligned `112×112` face to a **512-dimensional L2-normalized vector** on a unit hypersphere. Unlike general-purpose vision embeddings (CLIP/SigLIP), ArcFace is trained with additive angular-margin loss specifically to separate *identities* rather than visual attributes.
 4. **Cosine Similarity & Vector Search (`Qdrant`)**: Because vectors are unit-normalized, their dot product equals cosine similarity in `[-1, 1]`:
    - **Same person**: typically `0.45 – 0.85`
@@ -41,7 +41,7 @@ Rather than comparing raw pixels (which break under pose, lighting, or expressio
 - **Zero PyTorch / zero Cython build:** Self-contained SCRFD-10G ONNX decoder + 5-point Umeyama affine aligner + ArcFace `w600k_r50` ONNX inference. Auto-caches models once on first run (`~/.cache/face-match/models`).
 - **Fast CPU-first inference:** `63.8 ms` median latency on Apple Silicon CPU with `100.00%` accuracy and `0.00%` EER on a 598-pair LFW benchmark.
 - **Qdrant vector database:** Runs embedded locally (`data/qdrant`) for zero-friction demos, and switches to a Qdrant server (`FACE_MATCH_QDRANT_URL`) for production scaling.
-- **KYC quality diagnostics:** Every detection returns `blur_score`, `brightness`, `face_size_px`, and actionable `issues`, with optional strict gating.
+- **Face quality diagnostics:** Every detection returns `blur_score`, `brightness`, `face_size_px`, and actionable `issues`, with optional strict gating.
 - **Deploy anywhere:** Ships as a Python library (`verify_faces`, `detect_faces`), CLI (`face-match`), FastAPI server (`face-match-api`), standalone/HF-Spaces-ready Streamlit UI (`ui/app.py`), and `docker compose` stack.
 
 ---
@@ -53,7 +53,7 @@ flowchart LR
     A[Input Image] --> B[Validate & EXIF Orient]
     B --> C[SCRFD-10G ONNX Detector<br/>Box + 5 Landmarks]
     C --> D[5-Point Affine Alignment<br/>112×112 Canonical Crop]
-    D --> E[KYC Quality Gate<br/>Blur · Brightness · Size]
+    D --> E[Face Quality Gate<br/>Blur · Brightness · Size]
     D --> F[ArcFace w600k_r50 ONNX<br/>512-d Unit Vector]
     F --> G[1:1 Verification<br/>Cosine Similarity]
     F --> H[1:N Identification<br/>Qdrant HNSW Search]
@@ -125,7 +125,7 @@ uv run uvicorn face_match.api:app --reload
 
 Endpoints:
 - `GET /health` — runtime, loaded model status, vector store mode, gallery size
-- `POST /detect` — detect faces + KYC quality metrics
+- `POST /detect` — detect faces + face quality metrics
 - `POST /verify` — 1:1 verification (`image_a`, `image_b`, `threshold`, `enforce_quality`)
 - `POST /gallery/enroll` — enroll a face into Qdrant with cropped thumbnail
 - `POST /gallery/search` — 1:N HNSW vector search (`top_k`, `threshold`, `enforce_quality`)
@@ -175,7 +175,7 @@ docker compose up --build
 
 - [x] Self-contained `SCRFD-10G` + `ArcFace w600k_r50` ONNX Runtime pipeline (zero PyTorch)
 - [x] Embedded & server **Qdrant** HNSW vector search + paginated gallery
-- [x] KYC face quality gate + reproducible LFW ROC/EER benchmark
+- [x] Face quality gate + reproducible LFW ROC/EER benchmark
 - [x] Standalone HF Spaces-ready Streamlit UI & PyPI-ready package extras
 - [ ] Publish package to **PyPI** (`pip install face-match`) & live demo on **Hugging Face Spaces**
 - [ ] Passive anti-spoofing / liveness ONNX head (e.g., MiniFASNet)
@@ -193,7 +193,7 @@ face-match/
 │   ├── cli.py               # `face-match` CLI (verify / detect)
 │   ├── scrfd.py             # Self-contained SCRFD-10G ONNX detector + 5-point affine alignment
 │   ├── engine.py            # ONNX Runtime FaceEngine (SCRFD + ArcFace w600k_r50)
-│   ├── quality.py           # KYC face quality gate (blur, brightness, resolution)
+│   ├── quality.py           # Face quality gate (blur, brightness, resolution)
 │   ├── gallery.py           # Qdrant vector store (embedded / in-memory / remote server)
 │   ├── models.py            # Auto-downloader for InsightFace buffalo_l ONNX weights
 │   ├── api.py               # FastAPI REST service

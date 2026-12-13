@@ -82,7 +82,7 @@ def render_annotated_face(
 
 
 def render_quality_summary(face_payload: dict[str, Any]) -> None:
-    """Render compact KYC face quality gate metrics for a detected face."""
+    """Render compact face quality gate metrics for a detected face."""
     quality = face_payload.get("quality")
     if not quality:
         return

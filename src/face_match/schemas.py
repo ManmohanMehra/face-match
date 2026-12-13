@@ -27,7 +27,7 @@ class BoundingBox(BaseModel):
 
 
 class FaceQuality(BaseModel):
-    """KYC face quality assessment metrics for a detected face."""
+    """Face quality assessment metrics for a detected face."""
 
     passed: bool
     blur_score: float = Field(ge=0.0, description="Laplacian variance sharpness score")

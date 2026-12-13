@@ -176,7 +176,7 @@ class FaceEngine:
         min_confidence: float | None = None,
         enforce_quality: bool = False,
     ) -> FaceDetection:
-        """Return the largest detected face, optionally enforcing KYC quality checks."""
+        """Return the largest detected face, optionally enforcing face quality checks."""
         detector, embed_session = self._ensure_models_loaded()
         conf_floor = (
             self._settings.min_detection_confidence

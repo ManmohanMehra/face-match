@@ -70,7 +70,7 @@ def main() -> None:
             ),
         )
         enforce_quality = st.toggle(
-            "Enforce KYC Quality Gate",
+            "Enforce Face Quality Gate",
             value=False,
             help=(
                 "Reject blurry, dark/overexposed, or tiny faces before matching or enrollment."

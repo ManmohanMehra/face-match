@@ -23,10 +23,10 @@ def main() -> None:
     p_verify.add_argument(
         "--enforce-quality",
         action="store_true",
-        help="Fail if either face fails the KYC quality gate.",
+        help="Fail if either face fails the face quality gate.",
     )
 
-    p_detect = sub.add_parser("detect", help="Detect faces and inspect KYC quality metrics.")
+    p_detect = sub.add_parser("detect", help="Detect faces and inspect face quality metrics.")
     p_detect.add_argument("image", type=Path, help="Path to input image.")
 
     args = parser.parse_args()

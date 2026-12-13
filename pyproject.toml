@@ -1,7 +1,7 @@
 [project]
 name = "face-match"
 version = "0.1.0"
-description = "CPU-first 1:1 face verification and 1:N vector identification using SCRFD-10G + ArcFace (ONNX Runtime), Qdrant, and KYC quality gating"
+description = "CPU-first 1:1 face verification and 1:N vector identification using SCRFD-10G + ArcFace (ONNX Runtime), Qdrant, and face quality gating"
 readme = "README.md"
 license = "MIT"
 authors = [
@@ -16,7 +16,10 @@ keywords = [
     "onnxruntime",
     "qdrant",
     "biometrics",
-    "kyc",
+    "computer-vision",
+    "vector-search",
+    "fastapi",
+    "streamlit",
 ]
 classifiers = [
     "Development Status :: 4 - Beta",
