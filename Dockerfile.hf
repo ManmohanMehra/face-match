@@ -1,0 +1,28 @@
+# Standalone Hugging Face Spaces Docker image (runs Streamlit on port 7860 in-process)
+FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim
+
+ENV UV_COMPILE_BYTECODE=1 \
+    UV_LINK_MODE=copy \
+    PYTHONUNBUFFERED=1 \
+    FACE_MATCH_STANDALONE=1 \
+    FACE_MATCH_DATA_DIR=/tmp/face-match/data \
+    FACE_MATCH_MODELS_DIR=/tmp/face-match/models
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    libglib2.0-0 \
+    libgl1 \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+COPY pyproject.toml uv.lock ./
+RUN uv sync --frozen --no-install-project --extra ui
+
+COPY src ./src
+COPY ui ./ui
+COPY README.md ./
+RUN uv sync --frozen --extra ui
+
+EXPOSE 7860
+
+CMD ["uv", "run", "streamlit", "run", "ui/app.py", "--server.address=0.0.0.0", "--server.port=7860", "--server.headless=true"]

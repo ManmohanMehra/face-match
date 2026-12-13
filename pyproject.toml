@@ -1,27 +1,60 @@
 [project]
 name = "face-match"
 version = "0.1.0"
-description = "1:1 Face Verification and 1:N Gallery Identification service with FastAPI and Streamlit"
+description = "CPU-first 1:1 face verification and 1:N vector identification using SCRFD-10G + ArcFace (ONNX Runtime), Qdrant, and KYC quality gating"
 readme = "README.md"
+license = "MIT"
 authors = [
-    { email = "manmohanmehra72@gmail.com" }
+    { name = "Manmohan Mehra", email = "manmohanmehra72@gmail.com" }
 ]
 requires-python = ">=3.12"
+keywords = [
+    "face-recognition",
+    "face-verification",
+    "arcface",
+    "scrfd",
+    "onnxruntime",
+    "qdrant",
+    "biometrics",
+    "kyc",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Scientific/Engineering :: Image Recognition",
+]
 dependencies = [
-    "fastapi>=0.167.0",
-    "httpx>=0.29.0",
     "numpy>=1.26.4",
-    "onnxruntime>=1.32.0",
-    "opencv-python-headless>=5.1.0.95",
+    "onnxruntime>=1.20.0",
+    "opencv-python-headless>=4.10.0",
     "pillow>=10.2.0",
     "pydantic-settings>=2.16.4",
-    "python-multipart>=0.0.34",
-    "qdrant-client>=1.20.1",
-    "streamlit>=1.68.0",
-    "uvicorn[standard]>=0.56.0",
+    "qdrant-client>=1.14.0",
 ]
 
+[project.optional-dependencies]
+api = [
+    "fastapi>=0.115.0",
+    "python-multipart>=0.0.20",
+    "uvicorn[standard]>=0.34.0",
+]
+ui = [
+    "httpx>=0.28.0",
+    "streamlit>=1.45.0",
+]
+all = [
+    "face-match[api,ui]",
+]
+
+[project.urls]
+Homepage = "https://github.com/ManmohanMehra/face-match"
+Repository = "https://github.com/ManmohanMehra/face-match"
+Issues = "https://github.com/ManmohanMehra/face-match/issues"
+
 [project.scripts]
+face-match = "face_match.cli:main"
 face-match-api = "face_match.api:run_server"
 face-match-enroll = "face_match.enroll_dir:main"
 face-match-benchmark = "face_match.benchmark:main"
@@ -32,5 +65,10 @@ build-backend = "uv_build"
 
 [dependency-groups]
 dev = [
+    "fastapi>=0.167.0",
+    "httpx>=0.29.0",
     "pytest>=9.2.0",
+    "python-multipart>=0.0.34",
+    "streamlit>=1.68.0",
+    "uvicorn[standard]>=0.56.0",
 ]

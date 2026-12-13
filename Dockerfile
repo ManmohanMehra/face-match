@@ -15,12 +15,12 @@ WORKDIR /app
 
 # Install dependencies first for Docker layer caching.
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-install-project --no-dev
+RUN uv sync --frozen --no-install-project --extra all --no-dev
 
 COPY src ./src
 COPY ui ./ui
 COPY README.md ./
-RUN uv sync --frozen --no-dev
+RUN uv sync --frozen --extra all --no-dev
 
 EXPOSE 8000 8501
 

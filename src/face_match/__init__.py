@@ -1,4 +1,4 @@
-"""Face Match service package."""
+"""Face Match — SCRFD + ArcFace ONNX Runtime face verification & Qdrant identification."""
 
 from face_match.config import Settings, get_settings
 from face_match.engine import (
@@ -9,6 +9,7 @@ from face_match.engine import (
     cosine_similarity,
 )
 from face_match.gallery import FaceGallery
+from face_match.sdk import detect_faces, verify_faces
 
 __all__ = [
     "FaceEngine",
@@ -18,5 +19,7 @@ __all__ = [
     "Settings",
     "cosine_distance",
     "cosine_similarity",
+    "detect_faces",
     "get_settings",
+    "verify_faces",
 ]

@@ -1,4 +1,4 @@
-"""Streamlit UI entrypoint for the Face Match service."""
+"""Streamlit UI entrypoint for the Face Match service (FastAPI or Standalone/HF Spaces)."""
 
 import os
 import sys
@@ -12,11 +12,16 @@ if str(ROOT_DIR) not in sys.path:
     sys.path.insert(0, str(ROOT_DIR))
 
 from face_match.client import FaceMatchAPIError, FaceMatchClient  # noqa: E402
+from ui.local_client import LocalFaceMatchClient  # noqa: E402
 from ui.tabs.gallery import render_gallery_tab  # noqa: E402
 from ui.tabs.identify import render_identify_tab  # noqa: E402
 from ui.tabs.verify import render_verify_tab  # noqa: E402
 
 DEFAULT_API_URL = os.getenv("FACE_MATCH_API_URL", "http://127.0.0.1:8000")
+AUTO_STANDALONE = (
+    os.getenv("FACE_MATCH_STANDALONE", "").lower() in {"1", "true", "yes"}
+    or bool(os.getenv("SPACE_ID"))  # Auto-enable standalone mode on Hugging Face Spaces
+)
 
 
 def main() -> None:
@@ -35,7 +40,24 @@ def main() -> None:
 
     with st.sidebar:
         st.header("Service Settings")
-        api_url = st.text_input("FastAPI Base URL", value=DEFAULT_API_URL)
+        mode = st.radio(
+            "Execution Mode",
+            options=("FastAPI Server", "Standalone (In-Process)"),
+            index=1 if AUTO_STANDALONE else 0,
+            help=(
+                "Use 'Standalone' for single-process demos (e.g. Hugging Face Spaces) "
+                "or 'FastAPI Server' to call a running REST backend."
+            ),
+        )
+
+        if mode == "FastAPI Server":
+            api_url = st.text_input("FastAPI Base URL", value=DEFAULT_API_URL)
+            client: FaceMatchClient | LocalFaceMatchClient = FaceMatchClient(
+                base_url=api_url
+            )
+        else:
+            client = LocalFaceMatchClient()
+
         threshold = st.slider(
             "Match Threshold (Cosine Similarity)",
             min_value=0.15,
@@ -55,7 +77,6 @@ def main() -> None:
             ),
         )
 
-        client = FaceMatchClient(base_url=api_url)
         st.divider()
         st.subheader("Backend Status")
         try:
@@ -66,7 +87,7 @@ def main() -> None:
             st.code("uv run uvicorn face_match.api:app --reload", language="bash")
         else:
             model_state = "Ready" if health.get("model_loaded") else "Loading weights..."
-            st.success(f"API Online ({model_state})")
+            st.success(f"Online ({model_state})")
             st.caption(
                 f"Detector: `{health['detector']}`  \n"
                 f"Embedder: `{health['embedder']}`  \n"
@@ -79,11 +100,11 @@ def main() -> None:
         ["1:1 Verify", "1:N Identify", "Gallery"]
     )
     with tab_verify:
-        render_verify_tab(client, threshold=threshold, enforce_quality=enforce_quality)
+        render_verify_tab(client, threshold=threshold, enforce_quality=enforce_quality)  # type: ignore[arg-type]
     with tab_identify:
-        render_identify_tab(client, threshold=threshold, enforce_quality=enforce_quality)
+        render_identify_tab(client, threshold=threshold, enforce_quality=enforce_quality)  # type: ignore[arg-type]
     with tab_gallery:
-        render_gallery_tab(client, enforce_quality=enforce_quality)
+        render_gallery_tab(client, enforce_quality=enforce_quality)  # type: ignore[arg-type]
 
 
 if __name__ == "__main__":
