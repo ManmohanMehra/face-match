@@ -3,12 +3,9 @@
 [![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-blue)](https://www.python.org/)
 [![ONNX Runtime](https://img.shields.io/badge/Runtime-ONNX%20Runtime-005CED)](https://onnxruntime.ai/)
 [![Vector DB: Qdrant](https://img.shields.io/badge/Vector%20DB-Qdrant-DC244C)](https://qdrant.tech/)
-[![Companion MRZ](https://img.shields.io/badge/Companion-small--mrz-orange)](https://github.com/ManmohanMehra/small-mrz)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
 **CPU-first 1:1 Face Verification and 1:N Vector Identification using SCRFD-10G + ArcFace (`w600k_r50`) on ONNX Runtime, Qdrant HNSW vector search, and a face quality gate — in ~64 ms on CPU with zero PyTorch runtime dependency.**
-
-Built as the biometric companion to [**small-mrz**](https://github.com/ManmohanMehra/small-mrz) (ICAO 9303 passport/ID MRZ extraction), pairing document parsing with production-style face verification.
 
 ![face-match ONNX Runtime CPU Demo](docs/assets/demo_preview.png)
 
@@ -179,7 +176,7 @@ docker compose up --build
 - [x] Standalone HF Spaces-ready Streamlit UI & PyPI-ready package extras
 - [ ] Publish package to **PyPI** (`pip install face-match`) & live demo on **Hugging Face Spaces**
 - [ ] Passive anti-spoofing / liveness ONNX head (e.g., MiniFASNet)
-- [ ] Companion Rust ONNX Runtime + Axum server (**`face-match-rs`**) for zero-GIL high-throughput inference — following the [`small-mrz`](https://github.com/ManmohanMehra/small-mrz) → [`small-mrz-rs`](https://github.com/ManmohanMehra/small-mrz-rs) architecture
+- [ ] Companion Rust ONNX Runtime + Axum server (**`face-match-rs`**) for zero-GIL high-throughput inference
 
 ---
 
