@@ -14,3 +14,18 @@ wheels/
 data/
 .env
 *.db
+
+# Added by backup safety rules
+.env
+.env.*
+*.pem
+*.key
+.venv/
+venv/
+__pycache__/
+.DS_Store
+*.zip
+*.pt
+*.pth
+*.bin
+*.safetensors

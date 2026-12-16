@@ -4,6 +4,9 @@ FROM ghcr.io/astral-sh/uv:python3.12-bookworm-slim
 ENV UV_COMPILE_BYTECODE=1 \
     UV_LINK_MODE=copy \
     PYTHONUNBUFFERED=1 \
+    HOME=/tmp \
+    UV_CACHE_DIR=/tmp/uv-cache \
+    STREAMLIT_BROWSER_GATHER_USAGE_STATS=false \
     FACE_MATCH_STANDALONE=1 \
     FACE_MATCH_DATA_DIR=/tmp/face-match/data \
     FACE_MATCH_MODELS_DIR=/tmp/face-match/models
@@ -16,13 +19,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 WORKDIR /app
 
 COPY pyproject.toml uv.lock ./
-RUN uv sync --frozen --no-install-project --extra ui
+RUN uv sync --frozen --no-install-project --extra ui --no-dev
 
 COPY src ./src
 COPY ui ./ui
 COPY README.md ./
-RUN uv sync --frozen --extra ui
+RUN uv sync --frozen --extra ui --no-dev
+
+# Ensure non-root HF Spaces user (uid 1000) can read /app and write /tmp.
+RUN chmod -R a+rX /app
 
 EXPOSE 7860
 
-CMD ["uv", "run", "streamlit", "run", "ui/app.py", "--server.address=0.0.0.0", "--server.port=7860", "--server.headless=true"]
+CMD ["uv", "run", "--no-sync", "streamlit", "run", "ui/app.py", "--server.address=0.0.0.0", "--server.port=7860", "--server.headless=true"]
